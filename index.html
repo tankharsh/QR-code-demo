@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create and download QR codes for links, text, WiFi, contacts and more.">
+  <title>QR Code Generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath fill='%230b5d4e' d='M0 0h7v7H0z'/%3E%3Cpath fill='%23fff' d='M1 1h5v5H1z'/%3E%3Cpath fill='%230b5d4e' d='M2 2h3v3H2z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>QR Code Generator</h1>
+    <p>Everything stays in your browser. Nothing you type is uploaded.</p>
+  </header>
+
+  <main class="layout">
+    <form id="qr-form" class="controls" autocomplete="off" novalidate>
+      <fieldset>
+        <legend>What should it open?</legend>
+        <div class="choices" id="type-choices">
+          <label><input type="radio" name="type" value="url" checked><span>Link</span></label>
+          <label><input type="radio" name="type" value="text"><span>Text</span></label>
+          <label><input type="radio" name="type" value="wifi"><span>WiFi</span></label>
+          <label><input type="radio" name="type" value="whatsapp"><span>WhatsApp</span></label>
+          <label><input type="radio" name="type" value="email"><span>Email</span></label>
+          <label><input type="radio" name="type" value="phone"><span>Phone</span></label>
+          <label><input type="radio" name="type" value="contact"><span>Contact</span></label>
+        </div>
+
+        <div class="fields" data-type="url">
+          <label class="field">Website link
+            <input type="url" id="url" placeholder="example.com" inputmode="url">
+          </label>
+        </div>
+
+        <div class="fields" data-type="text" hidden>
+          <label class="field">Text
+            <textarea id="text" rows="4" placeholder="Any message, in any language"></textarea>
+          </label>
+        </div>
+
+        <div class="fields" data-type="wifi" hidden>
+          <label class="field">Network name
+            <input type="text" id="wifi-ssid">
+          </label>
+          <label class="field">Security
+            <select id="wifi-security">
+              <option value="WPA">WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">No password</option>
+            </select>
+          </label>
+          <label class="field" id="wifi-password-field">Password
+            <input type="text" id="wifi-password" spellcheck="false">
+          </label>
+          <label class="check"><input type="checkbox" id="wifi-hidden"> Hidden network</label>
+        </div>
+
+        <div class="fields" data-type="whatsapp" hidden>
+          <label class="field">Number with country code
+            <input type="tel" id="wa-phone" placeholder="+91 98765 43210">
+          </label>
+          <label class="field">Message (optional)
+            <textarea id="wa-message" rows="3"></textarea>
+          </label>
+        </div>
+
+        <div class="fields" data-type="email" hidden>
+          <label class="field">Email address
+            <input type="email" id="email-to" placeholder="name@example.com">
+          </label>
+          <label class="field">Subject (optional)
+            <input type="text" id="email-subject">
+          </label>
+          <label class="field">Message (optional)
+            <textarea id="email-body" rows="3"></textarea>
+          </label>
+        </div>
+
+        <div class="fields" data-type="phone" hidden>
+          <label class="field">Phone number
+            <input type="tel" id="phone" placeholder="+91 98765 43210">
+          </label>
+        </div>
+
+        <div class="fields" data-type="contact" hidden>
+          <div class="pair">
+            <label class="field">First name <input type="text" id="c-first"></label>
+            <label class="field">Last name <input type="text" id="c-last"></label>
+          </div>
+          <label class="field">Phone <input type="tel" id="c-phone"></label>
+          <label class="field">Email <input type="email" id="c-email"></label>
+          <label class="field">Company <input type="text" id="c-company"></label>
+          <label class="field">Website <input type="url" id="c-website"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Appearance</legend>
+        <div class="pair">
+          <label class="field">Code color <input type="color" id="fg" value="#10231f"></label>
+          <label class="field">Background <input type="color" id="bg" value="#ffffff"></label>
+        </div>
+        <div class="pair">
+          <label class="field">Pattern
+            <select id="pattern">
+              <option value="square">Squares</option>
+              <option value="rounded">Rounded</option>
+            </select>
+          </label>
+          <label class="field">Damage tolerance
+            <select id="ecc">
+              <option value="L">Low (7%)</option>
+              <option value="M" selected>Medium (15%)</option>
+              <option value="Q">High (25%)</option>
+              <option value="H">Highest (30%)</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">Logo in the center (optional)
+          <input type="file" id="logo" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <p class="hint" id="logo-hint" hidden>Damage tolerance is set to Highest while a logo is used.
+          <button type="button" class="link" id="remove-logo">Remove logo</button></p>
+      </fieldset>
+
+      <button type="button" class="link" id="clear-all">Clear everything</button>
+    </form>
+
+    <section class="preview" aria-label="QR code preview">
+      <div class="stage">
+        <canvas id="canvas" role="img" aria-label="Generated QR code" hidden></canvas>
+        <p id="empty">Fill in the details and your QR code will appear here.</p>
+      </div>
+      <p id="message" class="message" role="status"></p>
+
+      <div class="pair">
+        <label class="field">Format
+          <select id="format">
+            <option value="png">PNG image</option>
+            <option value="jpg">JPG image</option>
+            <option value="svg">SVG for print</option>
+          </select>
+        </label>
+        <label class="field">Image size
+          <select id="size">
+            <option value="512">512 px</option>
+            <option value="1024" selected>1024 px</option>
+            <option value="2048">2048 px</option>
+          </select>
+        </label>
+      </div>
+      <button type="button" class="primary" id="download" disabled>Download QR code</button>
+      <button type="button" class="secondary" id="copy" disabled>Copy image</button>
+    </section>
+  </main>
+
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/payload.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
